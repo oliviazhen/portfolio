@@ -28,11 +28,11 @@ export const now = {
   text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
 }
 
-/** Hobbies on Home. Leave a name blank to keep it as an empty space; visitors only see the ones you name. */
+/** Hobbies on Home. Replace the filler text. Clear a name to hide that hobby from visitors. */
 export const hobbies = [
-  { name: '', text: '', picture: '' },
-  { name: '', text: '', picture: '' },
-  { name: '', text: '', picture: '' },
+  { name: 'Hobby one (TBD)', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', picture: '' },
+  { name: 'Hobby two (TBD)', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', picture: '' },
+  { name: 'Hobby three (TBD)', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', picture: '' },
 ]
 
 /** The Projects tab. Each project is a template: replace the filler text, the Python, or both. Copy a block to add another. */
