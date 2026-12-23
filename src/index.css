@@ -49,6 +49,9 @@
 .scene .grow { transform-origin: bottom; animation: grow .5s var(--d) cubic-bezier(.3, 1.5, .5, 1) both } @keyframes grow { from { transform: scaleY(0) } } .nod { animation: nod .6s var(--d) ease-in-out 2 both } @keyframes nod { 50% { transform: translateY(-7px) } }
 /* Hobbies: covers lean and colour under the cursor */
 .hobby { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), background .25s } @media (hover: hover) { .tilt:hover .hobby:not(.space) { transform: rotate(var(--lean)) scale(1.03); background: var(--hue) } }
+/* Python on the Projects tab */
+.code { font: 400 15px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important; tab-size: 4 } textarea.code { white-space: pre; overflow-x: auto }
+pre.code { overflow-x: auto; padding: 20px 22px; border-radius: 14px; background: var(--plane) } .py-k { color: var(--c1) } .py-s { color: var(--c2) } .py-n { color: var(--c3) } .py-c { color: var(--soft); font-style: italic }
 main { animation: come .22s ease-out } @keyframes come { from { opacity: 0; transform: translateY(6px) } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 .open { animation: come .2s ease-out }

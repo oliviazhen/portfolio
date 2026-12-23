@@ -22,12 +22,12 @@ export function EditProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }
 
-function Box({ id, label, hint, start, done }: { id: string; label: string; hint?: string; start: string; done: () => void }) {
+export function Box({ id, label, hint, start, done, code }: { id: string; label: string; hint?: string; start: string; done: () => void; code?: boolean }) {
   const { set, get } = useEdit()
   const [v, setV] = useState(get(id, start))
   const ref = useRef<HTMLTextAreaElement>(null)
   useLayoutEffect(() => { const t = ref.current!; t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px` }, [v])
-  return <span className="box"><label htmlFor={`f-${id}`}>{label}</label><textarea id={`f-${id}`} ref={ref} rows={1} autoFocus value={v} placeholder={hint}
+  return <span className="box"><label htmlFor={`f-${id}`}>{label}</label><textarea id={`f-${id}`} ref={ref} rows={1} autoFocus className={code ? 'code' : undefined} spellCheck={!code} value={v} placeholder={hint}
     onChange={(e) => { setV(e.target.value); set(id, e.target.value) }} onKeyDown={(e) => { if (e.key === 'Escape') done() }} /><button type="button" onClick={done}>Done</button></span>
 }
 
@@ -50,12 +50,6 @@ export function List({ id, label, start = [], hint = 'One point per line' }: { i
   if (editing && open) return <Box id={id} label={`${label}, one per line`} hint={hint} start={start.join('\n')} done={() => setOpen(false)} />
   if (!items.length) return editing ? <button type="button" className="space" onClick={() => setOpen(true)}>{label}</button> : null
   return <ul className={`dots ${editing ? 'live' : ''}`} {...(editing ? { role: 'button', tabIndex: 0, 'aria-label': `Edit ${label}`, onClick: () => setOpen(true), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') setOpen(true) } } : {})}>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
-}
-
-/** Shows its children to visitors only when at least one of these ids has text. */
-export function When({ ids, children }: { ids: [string, string?][]; children: ReactNode }) {
-  const { editing, get } = useEdit()
-  return editing || ids.some(([i, s]) => get(i, s)) ? <>{children}</> : null
 }
 
 export const web = (u: string) => (/^https?:\/\/\S+\.\S+$/.test(u) ? u : '')

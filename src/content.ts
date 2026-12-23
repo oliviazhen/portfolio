@@ -20,11 +20,11 @@ export const strengths = [
   { id: 'communicating', name: 'Communicating', text: 'I’ve presented to an investment team, led four consultants, and taught maths, English and coding.' },
 ]
 
-/** The one role shown on Home. While the text starts with 'Lorem', the public site hides it. */
+/** The placeholder role on Home. Replace it when you know what's next. */
 export const now = {
-  title: 'Role title',
-  org: 'Organisation',
-  dates: 'Start to end',
+  title: 'Future role (TBD)',
+  org: 'Organisation TBD',
+  dates: 'Dates TBD',
   text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
 }
 
@@ -35,11 +35,36 @@ export const hobbies = [
   { name: '', text: '', picture: '' },
 ]
 
-/** How many project spaces to start with. Add more from the Projects tab. */
-export const projectSpaces = 6
+/** The Projects tab. Each project is a template: replace the filler text, the Python, or both. Copy a block to add another. */
+const filler = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.'
+const points = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit', 'Sed do eiusmod tempor incididunt ut labore', 'Ut enim ad minim veniam, quis nostrud exercitation']
+const python = (name: string) => `# ${name} (TBD)
+# Replace this template with your own Python.
+import pandas as pd
+
+
+def load_data(path):
+    """Load the data this project uses."""
+    return pd.read_csv(path)
+
+
+def main():
+    data = load_data("your_file.csv")
+    print(data.head())
+
+
+if __name__ == "__main__":
+    main()`
+export const projects = [
+  { name: 'Project one (TBD)', date: 'Dates TBD', text: filler, did: points, stack: 'Tools TBD', python: python('Project one') },
+  { name: 'Project two (TBD)', date: 'Dates TBD', text: filler, did: points, stack: 'Tools TBD', python: python('Project two') },
+  { name: 'Project three (TBD)', date: 'Dates TBD', text: filler, did: points, stack: 'Tools TBD', python: python('Project three') },
+]
+/** What "Add another project" starts with. */
+export const blankProject = { name: 'New project (TBD)', date: 'Dates TBD', text: filler, did: points, stack: 'Tools TBD', python: python('New project') }
 
 /** The Résumé tab draws public/resume.pdf. Replace that one file to update it. */
 export const resumePdf = 'resume.pdf'
 
-/** The Edit button and empty spaces show in Claude, while you work on your computer, and when you add ?edit to the website's address. Visitors never see them. */
+/** The Edit button and empty hobby spaces show in Claude, while you work on your computer, and when you add ?edit to the website's address. Visitors never see them. */
 export const canEdit = window.self !== window.top || location.hostname === 'localhost' || new URLSearchParams(location.search).has('edit')

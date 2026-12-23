@@ -1,6 +1,6 @@
 # Olivia Zhen website
 
-Three tabs: Home, Projects, Résumé. Built with React, TypeScript and Tailwind.
+Three tabs: Home, Projects, Résumé. The Projects tab starts with three templates; each has a Text view and a Python view. Built with React, TypeScript and Tailwind.
 
 ## Update it on GitHub (no installation needed)
 **Words**
@@ -14,7 +14,7 @@ The website updates itself a minute or two later.
 Pictures added on the page stay in your browser only. To publish one, upload it to the `public` folder, then add a line to `src/saved-edits.json`, using the name of the file:
 
 - Your photo: `"photo": "me.jpg"`
-- Project 1: `"p1-picture": "project.png"`
+- Project one: `"p1-picture": "project.png"`
 - Hobby 1: `"hobby1-picture": "hobby.jpg"`
 
 **Résumé**

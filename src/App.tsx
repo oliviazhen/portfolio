@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
-import { canEdit, hobbies, now, profile, projectSpaces, resumePdf } from './content'
-import { EditButton, Go, List, Picture, T, useEdit, web, When } from './edit'
+import { canEdit, hobbies, now, profile, resumePdf } from './content'
+import { EditButton, Go, Picture, T, useEdit, web } from './edit'
 import { FlipCards } from './FlipCards'
 import { Pdf } from './Pdf'
 import { PlayfulName } from './PlayfulName'
+import { Projects } from './Projects'
 
 const h1 = 'text-[clamp(32px,4.4vw,42px)]'
 
-/* Addresses: #home, #projects, #projects-1, #resume */
+/* Addresses: #home, #projects, #resume */
 function useAddress() {
-  const read = () => { const [page, id = ''] = location.hash.slice(1).split('-'); return { page: ['projects', 'resume'].includes(page) ? page : 'home', id: /^\d+$/.test(id) ? id : '' } }
-  const [a, setA] = useState(read)
-  useEffect(() => { const f = () => { setA(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
-  return a
+  const read = () => { const page = location.hash.slice(1).split('-')[0]; return ['projects', 'resume'].includes(page) ? page : 'home' }
+  const [page, setPage] = useState(read)
+  useEffect(() => { const f = () => { setPage(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  return page
 }
 
 function Theme() {
@@ -36,32 +37,14 @@ function Hobbies() {
 }
 
 function Home() {
-  const { get } = useEdit()
   return <>
-    <section className="flex flex-wrap-reverse items-end justify-between gap-7"><div className="flex-[1_1_400px]"><PlayfulName name={profile.name} /><p className="mt-4 font-serif text-[clamp(20px,2.6vw,24px)] leading-snug"><T id="tagline" label="Tagline" start={profile.tagline} /></p><p className="mt-4 max-w-[58ch] text-lg"><T id="intro" label="Introduction" start={profile.intro} /> <T id="looking" label="What I’m looking for" start={profile.looking} /></p>
+    <section className="flex flex-wrap-reverse items-end justify-between gap-7"><div className="flex-[1_1_400px]"><PlayfulName name={profile.name} /><p className="mt-4 font-serif text-[clamp(20px,2.6vw,24px)] leading-snug"><T id="tagline" label="Tagline" start={profile.tagline} /></p>
       <p className="mt-4 flex flex-wrap items-center gap-x-6"><a className="txt py-2" href={`mailto:${profile.email}`}>Email</a><a className="txt py-2" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><Go id="github" label="Add GitHub link" name="GitHub" start={profile.github} /></p></div><Picture id="photo" label="Photo" alt={profile.name} start={profile.photo} className="size-32 rounded-full object-cover" /></section>
     <FlipCards />
-    {(canEdit || !get('now-text', now.text).startsWith('Lorem')) && <section className="mt-16 border-t border-line pt-8"><p className="text-soft">Experience</p><h2 className="mt-1 text-[26px]"><T id="now-title" label="Job title" start={now.title} /></h2><p className="text-soft"><T id="now-org" label="Organisation" start={now.org} />, <T id="now-dates" label="Dates" start={now.dates} /></p><p className="mt-3 max-w-[62ch]"><T id="now-text" label="Description" start={now.text} /></p></section>}
+    <section className="mt-16 border-t border-line pt-8"><h2 className="text-[26px]">About me</h2><p className="mt-3 max-w-[62ch] text-lg"><T id="intro" label="About me" start={profile.intro} /></p>
+      <h3 className="mt-7 text-xl">Future roles</h3><p className="mt-1.5 max-w-[62ch] text-lg"><T id="looking" label="What I’m looking for" start={profile.looking} /></p></section>
+    <section className="mt-16 border-t border-line pt-8"><p className="text-soft">Experience</p><h2 className="mt-1 text-[26px]"><T id="now-title" label="Job title" start={now.title} /></h2><p className="text-soft"><T id="now-org" label="Organisation" start={now.org} />, <T id="now-dates" label="Dates" start={now.dates} /></p><p className="mt-3 max-w-[62ch]"><T id="now-text" label="Description" start={now.text} /></p></section>
     <Hobbies /></>
-}
-
-function Projects() {
-  const { get, set, setEditing, editing } = useEdit()
-  const n = Number(get('project-count', String(projectSpaces)))
-  const ids = Array.from({ length: n }, (_, i) => String(i + 1)).filter((i) => canEdit || get(`p${i}-name`))
-  return <><h1 className={h1}>Projects</h1>{ids.length ? <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2">{ids.map((i) => { const name = get(`p${i}-name`), pic = get(`p${i}-picture`), sum = get(`p${i}-summary`)
-    return <li key={i}><a href={`#projects-${i}`} onClick={() => { if (!name) setEditing(true) }} className="group block">{pic ? <img src={pic} alt="" className="aspect-[3/2] w-full rounded-lg object-cover object-left-top" /> : <span className="block aspect-[3/2] rounded-lg bg-plane transition-colors group-hover:bg-line" />}<span className={`mt-3 block font-serif text-xl font-medium leading-tight decoration-1 underline-offset-[5px] group-hover:underline ${name ? '' : 'text-soft'}`}>{name || 'Project title'}</span><span className="mt-1 block text-soft">{sum || (name ? '' : 'One-line description')}</span></a></li> })}</ul> : <p className="mt-6">Projects are coming soon.</p>}
-    {editing && <button type="button" className="txt mt-8 min-h-11" onClick={() => set('project-count', String(n + 1))}>Add another space</button>}</>
-}
-function Project({ id }: { id: string }) {
-  const { get, editing } = useEdit()
-  const x = (k: string) => `p${id}-${k}`, name = get(x('name'))
-  const part = (k: string, t: string, hint: string, list = false) => <When key={k} ids={[[x(k)]]}><section className="mt-8"><h2 className="mb-1.5 text-xl">{t}</h2>{list ? <List id={x(k)} label="Add points" hint={hint} /> : <T id={x(k)} label="Add text" hint={hint} />}</section></When>
-  return <article><p className="mb-6"><a className="txt text-soft" href="#projects">All projects</a></p><h1 className={h1}>{editing || name ? <T id={x('name')} label="Project title" /> : <span className="text-soft">Project title</span>}</h1>
-    <When ids={[[x('summary')]]}><p className="mt-3 text-lg"><T id={x('summary')} label="One-line description" /></p></When><When ids={[[x('date')]]}><p className="mt-1 text-soft"><T id={x('date')} label="Date and status" hint="For example: March 2026, completed" /></p></When>
-    <When ids={[[x('picture')]]}><div className="mt-7"><Picture id={x('picture')} label="Add picture" alt={`Preview of ${name || 'this project'}`} className="min-h-52 w-full rounded-lg" /></div></When>
-    {part('about', 'About', 'What is it, and what problem does it solve?')}{part('did', 'What I did', 'One point per line', true)}{part('stack', 'Built with', 'For example: Python, SQL')}{part('result', 'Result', 'What came out of it?')}
-    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2"><Go id={x('live')} label="Add live link" name="Open project" /><Go id={x('code')} label="Add code link" name="View code" /></div></article>
 }
 
 function Resume() {
@@ -70,12 +53,12 @@ function Resume() {
 }
 
 export function App() {
-  const { page, id } = useAddress()
+  const page = useAddress()
   const { get } = useEdit()
   const gh = web(get('github', profile.github))
   return <div className="mx-auto w-full max-w-[860px] px-5 pb-28">
     <header className="flex items-center justify-between pt-6"><nav aria-label="Main" className="flex gap-6">{[['home', 'Home'], ['projects', 'Projects'], ['resume', 'Résumé']].map(([v, n]) => <a key={v} href={`#${v}`} aria-current={page === v ? 'page' : undefined} className={`tab inline-flex min-h-11 items-center text-lg underline-offset-8 hover:text-ink ${page === v ? 'text-ink underline' : 'text-soft'}`}>{n}</a>)}</nav><Theme /></header>
-    <main key={page + id} className="pt-14">{page === 'resume' ? <Resume /> : page === 'projects' ? (id ? <Project id={id} /> : <Projects />) : <Home />}</main>
+    <main key={page} className="pt-14">{page === 'resume' ? <Resume /> : page === 'projects' ? <Projects /> : <Home />}</main>
     {page !== 'home' && <footer className="mt-20 flex gap-6 border-t border-line pt-5"><a className="txt" href={`mailto:${profile.email}`}>Email</a><a className="txt" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>{gh && <a className="txt" href={gh} target="_blank" rel="noreferrer">GitHub</a>}</footer>}
     <EditButton /></div>
 }
