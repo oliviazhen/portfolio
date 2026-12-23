@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/public-sans";
+@theme inline { --color-bg: var(--bg); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-plane: var(--plane); --color-key: var(--key); --color-onkey: var(--onkey); --font-serif: 'Literata Variable', Georgia, serif }
+
+/* Change the colours here: first value is light, second is dark */
+:root { color-scheme: light dark;
+  --bg: light-dark(#fafaf9, #191918); --ink: light-dark(#1c1b1a, #ededea); --soft: light-dark(#65625e, #a8a5a0); --line: light-dark(#dfddd9, #393836);
+  --plane: light-dark(#f0efec, #242322); --key: var(--ink); --onkey: var(--bg); 
+  /* the three play colours: letters, then card backs */
+  --c1: light-dark(#1f5fbf, #7db1ff); --c2: light-dark(#17694c, #6fd0a8); --c3: light-dark(#b23c17, #ff9a76); --b1: #1f5fbf; --b2: #17694c; --b3: #b23c17 }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+
+@layer base {
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Public Sans Variable', Arial, sans-serif; overflow-x: clip }
+  * { min-width: 0 } button, label { cursor: pointer } button { text-align: inherit }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 500; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance } p, li { text-wrap: pretty }
+  :focus-visible { outline: 3px solid var(--key); outline-offset: 3px }
+}
+@layer components {
+  .txt { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px } .txt:hover { text-decoration-thickness: 2px }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 99px; font-weight: 500; transition: background .15s, color .15s; overflow-wrap: anywhere } .btn:hover { background: var(--ink); color: var(--bg) }
+  .dots { list-style: disc; padding-left: 1.15em } .dots > li + li { margin-top: .5em } .dots > li::marker { color: var(--key) }
+}
+/* Editing */
+.live { cursor: text; border-radius: 4px } .live:hover { background: var(--plane); box-shadow: 0 0 0 5px var(--plane) }
+.space, .small { display: inline-flex; align-items: center; min-height: 44px; font: 400 16px/1.4 'Public Sans Variable', Arial, sans-serif; letter-spacing: 0; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) } .space:hover, .small:hover { color: var(--ink) }
+.small { background: var(--bg); padding: 0 12px; border-radius: 6px }
+.space.picture { display: grid; min-height: 128px; place-items: center; background: var(--plane) } .space:focus-within { outline: 3px solid var(--ink); outline-offset: 3px }
+.box { display: grid; gap: 8px; width: 100%; font: 400 16px/1.5 'Public Sans Variable', Arial, sans-serif; letter-spacing: 0 }
+.box label { font-size: 15px; color: var(--soft) } .box textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--soft); border-radius: 6px; padding: 10px; resize: vertical }
+.box button { justify-self: start; min-height: 44px; padding: 0 18px; border-radius: 6px; background: var(--ink); color: var(--bg) }
+.corner { position: fixed; right: 16px; bottom: 16px; z-index: 20; max-width: calc(100vw - 32px); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; padding: 4px; font-size: 15px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px } .corner p { padding: 0 10px } .corner button { min-height: 44px; padding: 0 14px; border-radius: 7px } .corner button:hover { background: var(--plane) } .corner .main { font-weight: 600 } .corner textarea { width: 100%; height: 120px; padding: 10px }
+/* Résumé page: invisible, selectable text over the drawn PDF */
+.sheet { position: relative; background: #fff; border: 1px solid var(--line) } .sheet canvas { display: block; width: 100%; height: auto }
+.words { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)) } .words :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0 } .words > :not(.markedContent), .words .markedContent span:not(.markedContent) { --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)) } .words ::selection { background: rgb(60 120 220 / .3) }
+/* A quieter keyboard highlight for the tabs */
+.tab:focus-visible { outline: 0; border-radius: 6px; background: var(--plane); box-shadow: 0 0 0 6px var(--plane); color: var(--ink); text-decoration-thickness: 3px }
+/* Playful name */
+.playful { display: block; white-space: nowrap; font: 500 clamp(50px, 10vw, 92px)/1.1 var(--font-serif); letter-spacing: -.02em; margin-left: -.04em; padding: .12em 0 .04em; user-select: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent } .letter { display: inline-block; transform-origin: 50% 85%; will-change: transform }
+/* Flip cards */
+.flip { display: grid; perspective: 1100px; border-radius: 14px; -webkit-tap-highlight-color: transparent } .turn { display: grid; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.3, 1.35, .5, 1) }
+.face { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 236px; padding: 22px; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden } .front { background: var(--plane); position: relative; padding-bottom: 52px } .back { background: var(--hue); color: #fff; transform: rotateY(180deg) }
+.flip[data-over=true] .turn { transform: rotateY(180deg) } @media (hover: hover) { .flip:hover .turn { transform: rotateY(-9deg) rotateX(3deg) } .flip[data-over=true]:hover .turn { transform: rotateY(171deg) rotateX(-3deg) } }
+.fold { position: absolute; right: 18px; bottom: 16px; width: 22px; height: 22px; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s, stroke .2s } .flip:hover .fold { transform: rotate(120deg); stroke: var(--ink) }
+.scene { width: 100%; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible } .scene .solid { fill: #fff; stroke: none } .scene .faint { opacity: .5 } .scene * { transform-box: fill-box; transform-origin: center }
+.draw { stroke-dasharray: 1; animation: draw 1.1s var(--d) ease-in-out both } @keyframes draw { from { stroke-dashoffset: 1; opacity: 0 } 5% { opacity: 1 } to { stroke-dashoffset: 0 } } .scene .draw.faint { animation-name: drawfaint } @keyframes drawfaint { from { stroke-dashoffset: 1; opacity: 0 } 5% { opacity: .5 } to { stroke-dashoffset: 0; opacity: .5 } }
+.pop { animation: pop .45s var(--d) cubic-bezier(.3, 1.8, .5, 1) both } @keyframes pop { from { transform: scale(0); opacity: 0 } } .drop { animation: drop .5s var(--d) cubic-bezier(.3, 1.5, .5, 1) both } @keyframes drop { from { transform: translateY(-46px) rotate(-14deg); opacity: 0 } }
+.scene .grow { transform-origin: bottom; animation: grow .5s var(--d) cubic-bezier(.3, 1.5, .5, 1) both } @keyframes grow { from { transform: scaleY(0) } } .nod { animation: nod .6s var(--d) ease-in-out 2 both } @keyframes nod { 50% { transform: translateY(-7px) } }
+/* Hobbies: covers lean and colour under the cursor */
+.hobby { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), background .25s } @media (hover: hover) { .tilt:hover .hobby:not(.space) { transform: rotate(var(--lean)) scale(1.03); background: var(--hue) } }
+main { animation: come .22s ease-out } @keyframes come { from { opacity: 0; transform: translateY(6px) } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+.open { animation: come .2s ease-out }
