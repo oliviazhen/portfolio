@@ -15,7 +15,7 @@ export const profile = {
   github: '',
 }
 
-/** The bouncing ID card. The back lists three fun facts: write each one between the quotes, about 60 characters or fewer. */
+/** The ID card. The back lists three fun facts: write each one between the quotes, about 60 characters or fewer. */
 export const tag = {
   role: 'Data Science & Finance',
   place: 'University of Sydney',

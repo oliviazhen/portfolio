@@ -18,6 +18,13 @@ function useAddress() {
   return page
 }
 
+/** Home opens on the title alone, so the menu waits for the first scroll. */
+function useScrolled() {
+  const [past, setPast] = useState(false)
+  useEffect(() => { const f = () => setPast(scrollY > 24); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
+  return past
+}
+
 function Home() {
   return <>
     <Stickers about={<><h2>About me</h2><p><T id="intro" label="About me" start={profile.intro} /></p></>}><PlayfulName name={profile.title} hand={{ word: 'Olivia', picture: olivia }} /></Stickers>
@@ -32,11 +39,11 @@ function Resume() {
 }
 
 export function App() {
-  const page = useAddress()
+  const page = useAddress(), scrolled = useScrolled()
   const { get } = useEdit()
   const gh = web(get('github', profile.github))
   return <div className={`mx-auto w-full max-w-[860px] px-5 ${page === 'home' ? '' : 'pb-28'}`}>
-    <header className="relative z-50 flex items-center justify-between pt-6"><nav aria-label="Main" className="flex gap-6">{[['home', 'Home'], ['resume', 'Résumé']].map(([v, n]) => <a key={v} href={`#${v}`} aria-current={page === v ? 'page' : undefined} className={`tab inline-flex min-h-11 items-center text-lg underline-offset-8 hover:text-ink ${page === v ? 'text-ink underline' : 'text-soft'}`}>{n}</a>)}</nav></header>
+    <header className="relative z-50 flex min-h-[68px] items-center justify-between pt-6"><nav aria-label="Main" className={page === 'home' ? 'site-menu' : 'flex gap-6'} data-shown={scrolled}>{[['home', 'Home'], ['resume', 'Résumé']].map(([v, n]) => <a key={v} href={`#${v}`} aria-current={page === v ? 'page' : undefined} className={`tab inline-flex min-h-11 items-center text-lg underline-offset-8 hover:text-ink ${page === v ? 'text-ink underline' : 'text-soft'}`}>{n}</a>)}</nav></header>
     <main key={page} className={page === 'home' ? 'pt-2' : 'pt-14'}>{page === 'resume' ? <Resume /> : <Home />}</main>
     {page !== 'home' && <footer className="mt-20 flex gap-6 border-t border-line pt-5"><a className="txt" href={`mailto:${profile.email}`}>Email</a><a className="txt" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>{gh && <a className="txt" href={gh} target="_blank" rel="noreferrer">GitHub</a>}</footer>}
     <EditButton /></div>
