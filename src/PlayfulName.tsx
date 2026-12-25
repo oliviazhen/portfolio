@@ -1,17 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const HUES = ['var(--c1)', 'var(--c2)', 'var(--c3)']
 
 /** Letters stretch, lean and thicken near the cursor or finger, then spring back. Click to make them jump. */
-export function PlayfulName({ name }: { name: string }) {
+export function PlayfulName({ name, hand }: { name: string; hand?: { word: string; picture: string } }) {
+  const words = (hand ? name.replace(hand.word, '') : name).split(' ') // `hand` shows the first word in Olivia's own handwriting
   const box = useRef<HTMLButtonElement>(null)
   const play = useRef<{ jump: (x?: number) => void }>({ jump: () => {} })
   useEffect(() => {
     const el = box.current!, spans = [...el.querySelectorAll<HTMLElement>('.letter')]
-    const L = spans.map(() => ({ x: 0, near: 0, nv: 0, up: 0, uv: 0, turn: 0, tv: 0, wait: -1 }))
-    let mouse: { x: number; y: number } | null = null, raf = 0, last = 0, size = 60, mid = 0
-    const measure = () => { if (raf) return; size = parseFloat(getComputedStyle(el).fontSize); mid = el.offsetHeight / 2; spans.forEach((s, i) => { L[i].x = s.offsetLeft + s.offsetWidth / 2 }) }
+    const L = spans.map(() => ({ x: 0, y: 0, near: 0, nv: 0, up: 0, uv: 0, turn: 0, tv: 0, wait: -1 }))
+    let mouse: { x: number; y: number } | null = null, raf = 0, last = 0, size = 60
+    const measure = () => { if (raf) return; size = parseFloat(getComputedStyle(el).fontSize); spans.forEach((s, i) => { L[i].x = s.offsetLeft + s.offsetWidth / 2; L[i].y = s.offsetTop + s.offsetHeight / 2 }) }
     const draw = () => spans.forEach((s, i) => { const l = L[i], n = Math.max(0, Math.min(1.15, l.near))
       s.style.transform = `translateY(${(-l.up - l.near * 0.1).toFixed(3)}em) rotate(${l.turn.toFixed(2)}deg) scale(${(1 + l.near * 0.05).toFixed(3)}, ${(1 + l.near * 0.3).toFixed(3)})`
       s.style.fontVariationSettings = `'wght' ${Math.round(500 + n * 340)}`
@@ -20,7 +21,7 @@ export function PlayfulName({ name }: { name: string }) {
       const dt = Math.min(0.032, (t - last) / 1000 || 0.016); last = t; let busy = false
       for (const l of L) {
         let near = 0, turn = 0
-        if (mouse) { const dx = (l.x - mouse.x) / (size * 0.95), dy = (mid - mouse.y) / (size * 1.1); near = Math.exp(-dx * dx - dy * dy); turn = Math.max(-1, Math.min(1, dx)) * near * 26 }
+        if (mouse) { const dx = (l.x - mouse.x) / (size * 0.95), dy = (l.y - mouse.y) / (size * 1.1); near = Math.exp(-dx * dx - dy * dy); turn = Math.max(-1, Math.min(1, dx)) * near * 26 }
         if (l.wait >= 0) { l.wait -= dt; busy = true; if (l.wait < 0) { l.uv += 6.2; l.tv += (l.x > (mouse?.x ?? 0) ? 1 : -1) * 260 } }
         // springs: stiffness, then damping
         l.nv += ((near - l.near) * 190 - l.nv * 13) * dt; l.near += l.nv * dt
@@ -43,5 +44,5 @@ export function PlayfulName({ name }: { name: string }) {
     addEventListener('pointermove', move); addEventListener('pointerup', lift); addEventListener('pointercancel', lift); addEventListener('resize', measure); document.addEventListener('pointerleave', leave)
     return () => { clearTimeout(hello); cancelAnimationFrame(raf); raf = 0; removeEventListener('pointermove', move); removeEventListener('pointerup', lift); removeEventListener('pointercancel', lift); removeEventListener('resize', measure); document.removeEventListener('pointerleave', leave) }
   }, [name])
-  return <h1><button ref={box} type="button" className="playful" aria-label={name} onClick={(e) => play.current.jump(e.detail ? e.clientX - e.currentTarget.getBoundingClientRect().left : undefined)}>{[...name].map((c, i) => c === ' ' ? <span key={i}>&nbsp;</span> : <span key={i} className="letter" aria-hidden="true">{c}</span>)}</button></h1>
+  return <h1><button ref={box} type="button" className="playful" aria-label={name} onClick={(e) => play.current.jump(e.detail ? e.clientX - e.currentTarget.getBoundingClientRect().left : undefined)}>{words.map((word, w) => <span key={w}>{w > 0 && ' '}<span className="word">{hand && w === 0 && <span className="hand" aria-hidden="true" style={{ '--hand': `url("${hand.picture}")` } as CSSProperties} />}{[...word].map((c, i) => <span key={i} className="letter" aria-hidden="true">{c}</span>)}</span></span>)}</button></h1>
 }
