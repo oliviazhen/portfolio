@@ -1,12 +1,10 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Dock, useSydney } from './apps'
 import { FolderIcon, Lights } from './Browser'
-import { browser, featured, tools } from './content'
+import { projects, tools } from './content'
 import wallpaper from './wallpaper.webp'
 
 const out = { target: '_blank', rel: 'noreferrer' }
-const all = browser.github.folders.flatMap((f) => f.projects.map((p) => ({ ...p, group: f.name })))
-const projects = featured.map((name) => all.find((p) => p.name === name)!).filter(Boolean)
 
 /** Her tech stack, printed in a terminal. */
 const Stack = () => <><span className="term-top"><i /><i /><i /><em>olivia — zsh</em></span><span className="term"><span><u>olivia@sydney</u> <s>~</s> % stack --list</span>{tools.groups.map((g) => <span key={g.name} className="term-row"><s>{g.name}</s><span>{g.list.map((t) => <b key={t}>{t}</b>)}</span></span>)}<span><u>olivia@sydney</u> <s>~</s> % <i className="caret" /></span></span></>
@@ -37,17 +35,17 @@ function Win({ name, kind, close, children }: { name: string; kind: string; clos
 
 /** Olivia's projects, one folder at a time, with the others listed at the side. */
 function Finder({ at, go }: { at: number; go: (n: number) => void }) {
-  const { github } = browser, p = projects[at], n = projects.length
+  const p = projects[at], n = projects.length
   return <div className="finder"><nav aria-label="Projects"><b>Projects</b>{projects.map((x, i) => <button key={x.name} type="button" aria-current={i === at ? 'true' : undefined} onClick={() => go(i)}><FolderIcon />{x.name}</button>)}</nav>
-    <div className="finder-body" key={at}><p className="text-soft">{p.group}</p><p className="ask">{p.asks}</p><h4>What I found</h4><p>{p.found}</p>
-      <p className="mt-6 flex flex-wrap gap-3">{p.page && <a className="btn solid" href={`${github.pages}/${p.page}`} {...out}>See the project</a>}{p.path && <a className="btn" href={`${github.code}/${p.path}`} {...out}>See the code</a>}</p>
-      <p className="finder-foot"><button type="button" onClick={() => go((at + n - 1) % n)}>Previous</button><span>{at + 1} of {n}</span><button type="button" onClick={() => go((at + 1) % n)}>Next</button></p></div></div>
+    <div className="finder-body" key={at}><p className="text-soft">{p.kind}</p><p className="ask">{p.asks}</p><h4>What I found</h4><p>{p.found}</p>
+      <p className="mt-6 flex flex-wrap gap-3">{p.page && <a className="btn solid" href={p.page} {...out}>See the project</a>}{p.code && <a className="btn" href={p.code} {...out}>See the code</a>}</p>
+      {n > 1 && <p className="finder-foot"><button type="button" onClick={() => go((at + n - 1) % n)}>Previous</button><span>{at + 1} of {n}</span><button type="button" onClick={() => go((at + 1) % n)}>Next</button></p>}</div></div>
 }
 
 /** A tiny copy of the home screen, for the laptop in the photo. */
 export const MiniScreen = () => <span className="mini"><Paper /><Bar /><span className="mini-tools"><Stack /></span><span className="mini-folders">{projects.map((p) => <span key={p.name}><FolderIcon />{p.name}</span>)}</span><Dock className="mini-dock" /></span>
 
-/** Olivia's home screen: a folder for each of five projects and her tech stack, above a dock. */
+/** Olivia's home screen: a folder for each project and her tech stack, above a dock. */
 export function Laptop() {
   const [open, setOpen] = useState(false), [at, setAt] = useState(0)
   const close = () => setOpen(false)
